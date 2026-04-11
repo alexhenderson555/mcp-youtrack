@@ -1,10 +1,18 @@
 # YouTrack MCP (read-only)
 
-Local MCP server for Cursor: lists and reads YouTrack issues via the REST API. **Only GET requests** are allowed (no ticket edits from this server).
+## Что делает продукт
 
-## Setup
+Локальный **MCP-сервер** для Cursor (и других MCP-клиентов): читает и ищет тикеты **YouTrack** через REST API. Разрешены **только GET-запросы** — изменять задачи через этот сервер нельзя.
 
-1. Create a **dedicated** virtual environment in this folder (avoids clashes with other projects on your machine):
+## Преимущества
+
+- Безопасный режим **только чтение** для ассистента в IDE.
+- Изолированное **виртуальное окружение** — не конфликтует с другими проектами.
+- Настройка через **`.env`** (URL, токен, опционально область поиска).
+
+## Установка
+
+1. Создайте venv в папке проекта:
 
 ```powershell
 cd mcp-youtrack
@@ -13,30 +21,35 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-2. Copy environment variables (create `.env` in this folder):
+2. Создайте **`.env`**:
 
-| Variable | Description |
-|----------|-------------|
-| `YOUTRACK_URL` | Base URL, e.g. `https://your-company.youtrack.cloud` |
-| `YOUTRACK_TOKEN` | Permanent token with read access to issues |
-| `YOUTRACK_SCOPE_QUERY` | Optional. Default: `#{Support scope}` |
+| Переменная | Описание |
+|------------|----------|
+| `YOUTRACK_URL` | Базовый URL, напр. `https://your-company.youtrack.cloud` |
+| `YOUTRACK_TOKEN` | Permanent token с правом чтения задач |
+| `YOUTRACK_SCOPE_QUERY` | Опционально; по умолчанию `#{Support scope}` |
 
-3. Run the server (stdio, for MCP clients):
+3. Запуск вручную (stdio):
 
 ```powershell
 python server.py
 ```
 
-### Cursor
+**Подключение в Cursor:** Settings → MCP → сервер (stdio):
 
-In **Cursor Settings → MCP**, add a server (stdio), for example:
+- **Command:** полный путь к `.venv\Scripts\python.exe`
+- **Args:** `server.py`
+- **Environment:** `YOUTRACK_URL`, `YOUTRACK_TOKEN` (и при необходимости `YOUTRACK_SCOPE_QUERY`)
 
-- **Command:** full path to `.venv\Scripts\python.exe` in this folder  
-- **Args:** `server.py`  
-- **Environment:** `YOUTRACK_URL`, `YOUTRACK_TOKEN` (and optionally `YOUTRACK_SCOPE_QUERY`)
+Рабочая директория — корень **`mcp-youtrack`**.
 
-Working directory should be the `mcp-youtrack` folder so imports resolve.
+Зависимости: см. **`requirements.txt`**. Каталог **`venv/`** в git не коммитить.
 
-## Requirements
+## Траблшутинг
 
-See `requirements.txt`. Do not commit the `venv/` folder.
+| Проблема | Что проверить |
+|----------|----------------|
+| MCP не видит сервер | Путь к `python.exe`, что **cwd** = папка с `server.py`; переменные окружения заданы в настройках MCP. |
+| 401 / 403 от YouTrack | Токен, срок действия, права на проект; корректность `YOUTRACK_URL` без лишнего `/`. |
+| Пустые результаты | Запрос области `YOUTRACK_SCOPE_QUERY`; права токена на нужные проекты. |
+| `ModuleNotFoundError` | Активирован ли venv, выполнен ли `pip install -r requirements.txt`. |
