@@ -27,7 +27,15 @@ pip install -r requirements.txt
 python server.py
 ```
 
-Configure Cursor to launch this command with the project `venv` or `.venv` Python.
+### Cursor
+
+In **Cursor Settings → MCP**, add a server (stdio), for example:
+
+- **Command:** full path to `.venv\Scripts\python.exe` in this folder  
+- **Args:** `server.py`  
+- **Environment:** `YOUTRACK_URL`, `YOUTRACK_TOKEN` (and optionally `YOUTRACK_SCOPE_QUERY`)
+
+Working directory should be the `mcp-youtrack` folder so imports resolve.
 
 ## Requirements
 
